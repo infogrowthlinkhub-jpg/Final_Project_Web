@@ -1,15 +1,15 @@
-/* Modern Authentication Pages */
+/* Authentication Pages - Ashesi University Inspired */
 
 .auth-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 100vh;
-  background: white;
+  background: var(--white);
 }
 
 /* Left Side - Branding */
 .auth-branding {
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
   color: white;
   display: flex;
   align-items: center;
@@ -56,16 +56,20 @@
   color: white;
   margin-bottom: 2rem;
   text-decoration: none;
+  font-family: var(--font-family-heading);
 }
 
 .brand-logo svg {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+  width: 48px;
+  height: 48px;
 }
 
 .branding-content h1 {
   font-size: 2.5rem;
   margin-bottom: 1rem;
   color: white;
+  font-family: var(--font-family-heading);
 }
 
 .branding-content > p {
@@ -94,6 +98,7 @@
   width: 24px;
   height: 24px;
   stroke-width: 3;
+  color: var(--secondary);
 }
 
 /* Right Side - Form */
@@ -102,7 +107,7 @@
   align-items: center;
   justify-content: center;
   padding: 3rem;
-  background: var(--gray-50);
+  background: var(--off-white);
 }
 
 .auth-form-wrapper {
@@ -110,8 +115,9 @@
   max-width: 450px;
   background: white;
   padding: 3rem;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xl);
+  border-radius: var(--border-radius-xl);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--light-gray);
 }
 
 .auth-header {
@@ -121,12 +127,13 @@
 
 .auth-header h2 {
   font-size: 2rem;
-  color: var(--gray-900);
+  color: var(--primary);
   margin-bottom: 0.5rem;
+  font-family: var(--font-family-heading);
 }
 
 .auth-header p {
-  color: var(--gray-600);
+  color: var(--dark-gray);
   font-size: 1rem;
 }
 
@@ -140,7 +147,7 @@
   display: block;
   margin-top: 0.5rem;
   font-size: 0.75rem;
-  color: var(--gray-500);
+  color: var(--gray);
 }
 
 .form-options {
@@ -155,7 +162,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
-  color: var(--gray-700);
+  color: var(--dark-gray);
   cursor: pointer;
   user-select: none;
 }
@@ -189,19 +196,20 @@
 .btn-block {
   width: 100%;
   margin-top: 0.5rem;
+  padding: 1rem;
+  font-size: 1.125rem;
 }
 
 .auth-footer {
   text-align: center;
   margin-top: 2rem;
   padding-top: 2rem;
-  border-top: 1px solid var(--gray-200);
+  border-top: 1px solid var(--light-gray);
 }
 
 .auth-footer p {
-  color: var(--gray-600);
-  font-size: 0.9375rem;
-  margin: 0;
+  color: var(--dark-gray);
+  margin-bottom: 0;
 }
 
 .auth-footer a {
@@ -209,27 +217,27 @@
   font-weight: 600;
 }
 
-.auth-footer a:hover {
-  text-decoration: underline;
-}
-
 .back-home {
   text-align: center;
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .back-home a {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--gray-600);
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: var(--transition);
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .back-home a:hover {
-  color: var(--primary);
+  text-decoration: underline;
+}
+
+.back-home svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* Form Error States */
@@ -292,11 +300,12 @@
   }
   
   .auth-branding {
-    display: none;
+    padding: 2rem;
+    min-height: 300px;
   }
   
   .auth-form-container {
-    padding: 2rem 1.5rem;
+    padding: 2rem;
   }
   
   .auth-form-wrapper {
@@ -304,7 +313,15 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
+  .auth-branding {
+    min-height: 250px;
+  }
+  
+  .branding-content h1 {
+    font-size: 2rem;
+  }
+  
   .auth-form-wrapper {
     padding: 1.5rem;
   }
@@ -316,6 +333,6 @@
   .form-options {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: 1rem;
   }
 }

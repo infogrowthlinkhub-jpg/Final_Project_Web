@@ -3,7 +3,7 @@ session_start();
 header('Content-Type: application/json');
 
 // Include database connection
-require_once '../config/db_connection.php';
+require_once '../config/DBconnection.php';
 
 // Check if POST request
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

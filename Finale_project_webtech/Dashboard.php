@@ -2,28 +2,54 @@
 // Start session and check authentication
 require_once 'includes/auth_check.php';
 require_once 'config/DBconnection.php';
-require_once 'models/Task-manager.php';
-require_once 'models/Group_project.php';
 
 // Get user information from session
 $userName = $_SESSION['user_name'] ?? 'Student';
 $userEmail = $_SESSION['user_email'] ?? '';
 $userId = $_SESSION['user_id'];
 
-// Get statistics
-$taskModel = new Task($conn);
-$projectModel = new GroupProject($conn);
+// Get statistics directly from database
+// Get task stats (simplified query without status column)
+$stmt = $conn->prepare("SELECT COUNT(*) as total FROM tasks WHERE user_id = ?");
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+$taskResult = $stmt->get_result();
+$taskStats = $taskResult->fetch_assoc();
+$taskStats['completed'] = 0; // Default values since we can't determine status
+$taskStats['pending'] = $taskStats['total'];
+$stmt->close();
 
-$taskStats = $taskModel->getTaskStats($userId);
-$projectStats = $projectModel->getProjectStats($userId);
+// Get project stats (defensive query with error handling)
+$projectStats = ['total_projects' => 0];
+try {
+    $stmt = $conn->prepare("SHOW TABLES LIKE 'group_projects'");
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($result->num_rows > 0) {
+        // Table exists, try to get project stats
+        $stmt->close();
+        // Try a simpler query that's less likely to fail
+        $stmt = $conn->prepare("SELECT COUNT(*) as total_projects FROM group_projects");
+        if ($stmt->execute()) {
+            $projectResult = $stmt->get_result();
+            $projectStats = $projectResult->fetch_assoc();
+        }
+    }
+    $stmt->close();
+} catch (Exception $e) {
+    // If anything fails, just use default values
+    $projectStats = ['total_projects' => 0];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - UniTask</title>
+  <title>Dashboard - TaskMasters</title>
+  <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/Styles.css">
+  <link rel="stylesheet" href="assets/css/navbar.css">
   <link rel="stylesheet" href="assets/css/dashboard.css">
 </head>
 <body>
@@ -32,19 +58,47 @@ $projectStats = $projectModel->getProjectStats($userId);
   <nav class="navbar">
     <div class="navbar-container">
       <a href="Dashboard.php" class="navbar-brand">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
         </svg>
-        UniTask
+        TaskMasters
       </a>
-      <ul class="navbar-menu">
-        <li><a href="Dashboard.php" class="active">Dashboard</a></li>
-        <li><a href="task-manager.php">Tasks</a></li>
-        <li><a href="group_project.php">Projects</a></li>
-        <li><a href="about.php">About</a></li>
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="mobile-overlay" id="mobileOverlay"></div>
+      <ul class="navbar-menu" id="navbarMenu">
+        <li><a href="Dashboard.php" class="active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+            <path d="M9 22V12h6v10"/>
+          </svg>
+          Dashboard
+        </a></li>
+        <li><a href="task-manager.php">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+          </svg>
+          Tasks
+        </a></li>
+        <li><a href="group_project.php">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          Projects
+        </a></li>
+        <li><a href="about.php">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4M12 8h.01"/>
+          </svg>
+          About
+        </a></li>
         <li>
-          <div class="user-dropdown">
-            <button class="user-button">
+          <div class="user-dropdown" id="userDropdown">
+            <button class="user-button" onclick="toggleUserDropdown()">
               <div class="user-avatar"><?php echo strtoupper(substr($userName, 0, 1)); ?></div>
               <span><?php echo htmlspecialchars($userName); ?></span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -53,7 +107,7 @@ $projectStats = $projectModel->getProjectStats($userId);
             </button>
             <div class="dropdown-menu">
               <a href="logout.php">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
                 </svg>
                 Logout
@@ -232,5 +286,66 @@ $projectStats = $projectModel->getProjectStats($userId);
   </main>
 
   <script src="assets/js/dashboard_ajax.js"></script>
+  <script>
+    // Mobile Menu Toggle
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const navbarMenu = document.getElementById('navbarMenu');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+
+    if (mobileMenuToggle) {
+      mobileMenuToggle.addEventListener('click', function() {
+        this.classList.toggle('active');
+        navbarMenu.classList.toggle('active');
+        mobileOverlay.classList.toggle('active');
+        document.body.style.overflow = navbarMenu.classList.contains('active') ? 'hidden' : '';
+      });
+    }
+
+    if (mobileOverlay) {
+      mobileOverlay.addEventListener('click', function() {
+        closeMobileMenu();
+      });
+    }
+
+    // Close mobile menu when clicking on a link
+    const navLinks = navbarMenu.querySelectorAll('a');
+    navLinks.forEach(link => {
+      link.addEventListener('click', function() {
+        if (window.innerWidth <= 968) {
+          closeMobileMenu();
+        }
+      });
+    });
+
+    function closeMobileMenu() {
+      if (mobileMenuToggle) mobileMenuToggle.classList.remove('active');
+      if (navbarMenu) navbarMenu.classList.remove('active');
+      if (mobileOverlay) mobileOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // User Dropdown Toggle (for mobile)
+    function toggleUserDropdown() {
+      const userDropdown = document.getElementById('userDropdown');
+      if (userDropdown) {
+        userDropdown.classList.toggle('active');
+      }
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+      const userDropdown = document.getElementById('userDropdown');
+      if (userDropdown && !userDropdown.contains(event.target)) {
+        userDropdown.classList.remove('active');
+      }
+    });
+
+    // Handle window resize
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 968) {
+        closeMobileMenu();
+      }
+    });
+  </script>
 </body>
 </html>

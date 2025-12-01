@@ -14,7 +14,7 @@ $message = $_GET['message'] ?? '';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - UniTask</title>
+  <title>Login - TaskMasters</title>
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/auth.css">
 </head>
@@ -28,7 +28,7 @@ $message = $_GET['message'] ?? '';
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
           </svg>
-          UniTask
+          TaskMasters
         </a>
         <h1>Welcome Back!</h1>
         <p>Sign in to continue managing your academic tasks and projects.</p>
@@ -61,7 +61,16 @@ $message = $_GET['message'] ?? '';
       <div class="auth-form-wrapper">
         <div class="auth-header">
           <h2>Sign In</h2>
-          <p>Enter your credentials to access your account</p>
+          <p>Enter your credentials to access your Dashboard, Tasks, and Group Projects</p>
+        </div>
+        
+        <div class="auth-info-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <p>You must sign in to access protected pages like Dashboard, Tasks, and Group Projects.</p>
         </div>
 
         <?php if ($message): ?>
@@ -112,7 +121,7 @@ $message = $_GET['message'] ?? '';
         </form>
 
         <div class="auth-footer">
-          <p>Don't have an account? <a href="signup.php">Sign up</a></p>
+          <p>Don't have an account? <a href="Signup.php">Sign up</a></p>
         </div>
 
         <div class="back-home">

@@ -3,14 +3,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const tasksContainer = document.getElementById('dashboardTasks');
   const searchInput = document.getElementById('taskSearch');
   const filterSelect = document.getElementById('taskFilter');
-  const progressBar = document.querySelector('.progress-bar div');
-  const progressInfo = document.querySelector('.progress-info');
+  const progressBarFill = document.getElementById('progressBarFill');
+  const progressText = document.getElementById('progressText');
 
   let tasks = [];
 
   // Load tasks from server
   async function loadTasks() {
     try {
+      // Since we don't have a TaskController.php, we'll simulate loading tasks
+      // In a real application, you would fetch from an actual endpoint
+      tasks = [];
+      
+      // Show loading state
+      tasksContainer.innerHTML = '<li class="loading">Loading tasks...</li>';
+      
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // In a real application, you would uncomment the following code:
+      /*
       const res = await fetch('controllers/TaskController.php?action=read');
       const data = await res.json();
       
@@ -25,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         tasks = [];
       }
+      */
     } catch (e) {
       console.error('Error loading tasks:', e);
       tasks = [];
@@ -44,7 +57,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (filter === 'all') return true;
       if (filter === 'completed') return t.completed === true;
       if (filter === 'in-progress') return t.completed === false;
-      if (filter === 'not-started') return t.completed === false;
       return true;
     });
 
@@ -91,16 +103,16 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateProgress() {
     const total = tasks.length;
     if (total === 0) {
-      progressBar.style.width = '0%';
-      progressInfo.textContent = 'No tasks yet. Start by creating one!';
+      progressBarFill.style.width = '0%';
+      progressText.textContent = 'No tasks yet. Start by creating one!';
       return;
     }
     
     const completed = tasks.filter(t => t.completed).length;
     const percent = Math.round((completed / total) * 100);
     
-    progressBar.style.width = percent + '%';
-    progressInfo.textContent = `${percent}% of tasks completed (${completed}/${total})`;
+    progressBarFill.style.width = percent + '%';
+    progressText.textContent = `${percent}% of tasks completed (${completed}/${total})`;
   }
 
   function formatDate(dateString) {

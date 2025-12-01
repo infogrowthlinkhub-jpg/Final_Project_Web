@@ -97,13 +97,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Show success message
                 const alert = document.createElement('div');
                 alert.className = 'alert alert-success';
-                alert.textContent = '✓ Login successful! Redirecting to dashboard...';
+                alert.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Login successful! Redirecting to dashboard...';
                 form.insertBefore(alert, form.firstChild);
                 
-                // Redirect after 1 second
-                setTimeout(() => {
-                    window.location.href = "Dashboard.php";
-                }, 1000);
+                // Redirect immediately to dashboard
+                window.location.href = "Dashboard.php";
             } else {
                 // Show error message
                 const alert = document.createElement('div');
